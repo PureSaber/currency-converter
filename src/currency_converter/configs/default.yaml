@@ -1,4 +1,4 @@
-# 默认基准货币（用于展示或 API 请求）
+# 默认基准货币（用于静态汇率表基准）
 default_base: USD
 
 # 支持的货币代码（ISO 4217）
@@ -11,7 +11,7 @@ supported_currencies:
 
 # 汇率源配置
 rates:
-  provider: forex           # forex | static | api
+  provider: api             # api | static | forex
   static_rates:             # provider=static 时使用，相对 default_base 的汇率
     USD: 1.0
     EUR: 0.92
@@ -19,5 +19,5 @@ rates:
     CNY: 7.24
     JPY: 149.5
   api:
-    base_url: "https://api.exchangerate-api.com/v4/latest"
+    base_url: "https://open.er-api.com/v6/latest"
     timeout_seconds: 10

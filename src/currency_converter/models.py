@@ -2,20 +2,45 @@
 
 from dataclasses import dataclass
 from datetime import datetime
+from decimal import Decimal, InvalidOperation
+
+from currency_converter.exceptions import InvalidAmountError
+
+AmountInput = Decimal | int | float | str
+
+
+def coerce_amount(value: AmountInput) -> Decimal:
+    """Convert supported numeric inputs to Decimal without binary float drift."""
+    if isinstance(value, bool):
+        raise InvalidAmountError(value)
+    if isinstance(value, Decimal):
+        return value
+    if isinstance(value, (int, float, str)):
+        raw = value.strip() if isinstance(value, str) else str(value)
+        try:
+            return Decimal(raw)
+        except InvalidOperation as exc:
+            raise InvalidAmountError(value) from exc
+    raise InvalidAmountError(value)
 
 
 @dataclass(frozen=True)
 class ConversionRequest:
     """Input for a single currency conversion."""
 
-    amount: float
+    amount: Decimal
     from_currency: str
     to_currency: str
 
-    def __post_init__(self) -> None:
-        # frozen dataclass 字段默认不可赋值，需用 object.__setattr__ 在初始化时规范化
-        object.__setattr__(self, "from_currency", self.from_currency.upper())
-        object.__setattr__(self, "to_currency", self.to_currency.upper())
+    def __init__(
+        self,
+        amount: AmountInput,
+        from_currency: str,
+        to_currency: str,
+    ) -> None:
+        object.__setattr__(self, "amount", coerce_amount(amount))
+        object.__setattr__(self, "from_currency", from_currency.strip().upper())
+        object.__setattr__(self, "to_currency", to_currency.strip().upper())
 
 
 @dataclass(frozen=True)
@@ -23,8 +48,8 @@ class ConversionResult:
     """Output of a successful conversion."""
 
     request: ConversionRequest
-    converted_amount: float
-    rate: float
+    converted_amount: Decimal
+    rate: Decimal
     timestamp: datetime
 
     @property
@@ -36,6 +61,5 @@ class ConversionResult:
         return self.request.to_currency
 
     @property
-    def original_amount(self) -> float:
-        # 便捷属性，CLI 打印时不必写 result.request.amount
+    def original_amount(self) -> Decimal:
         return self.request.amount

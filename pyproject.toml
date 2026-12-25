@@ -4,17 +4,20 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "currency-converter"
-version = "0.1.0"
+version = "0.2.0"
 description = "CLI currency converter with pluggable exchange rate providers"
 readme = "README.md"
+license = { text = "MIT" }
 requires-python = ">=3.10"
 dependencies = [
     "pyyaml>=6.0",
     "python-dotenv>=1.0",
-    "forex-python>=1.8",
 ]
 
 [project.optional-dependencies]
+forex = [
+    "forex-python>=1.8",
+]
 dev = [
     "pytest>=7.4",
     "ruff>=0.4",
@@ -25,6 +28,9 @@ currency-converter = "currency_converter.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+currency_converter = ["configs/*.yaml"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

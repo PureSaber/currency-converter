@@ -1,17 +1,20 @@
 """Shared fixtures for currency_converter tests."""
 
-from pathlib import Path
+from dataclasses import replace
 
 import pytest
 
-from currency_converter.config import load_config
+from currency_converter.config import AppConfig, load_config
 
 
 @pytest.fixture
-def tool_root() -> Path:
-    return Path(__file__).resolve().parents[1]
+def default_config() -> AppConfig:
+    return load_config()
 
 
 @pytest.fixture
-def default_config(tool_root: Path):
-    return load_config(tool_root / "configs" / "default.yaml")
+def static_config(default_config: AppConfig) -> AppConfig:
+    return replace(
+        default_config,
+        rates=replace(default_config.rates, provider="static"),
+    )

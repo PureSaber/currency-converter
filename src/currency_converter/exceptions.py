@@ -1,28 +1,33 @@
 """Custom exceptions for the currency converter."""
 
+from typing import Any
+
 
 class CurrencyConverterError(Exception):
     """Base exception for all converter errors."""
 
 
+class ConfigError(CurrencyConverterError):
+    """Raised when configuration cannot be loaded or is invalid."""
+
+
 class CurrencyNotSupportedError(CurrencyConverterError):
-    """Raised when a currency code is not in the supported list.
+    """Raised when a currency code is not in the configured allowlist."""
 
-    注意：这是配置白名单校验，与 forex-python 能否识别该币种无关。
-    """
-
-    def __init__(self, currency: str, supported: list[str]) -> None:
+    def __init__(self, currency: str, supported: tuple[str, ...] | list[str]) -> None:
         self.currency = currency
-        self.supported = supported
-        super().__init__(f"Unsupported currency: {currency}. Supported: {', '.join(supported)}")
+        self.supported = tuple(supported)
+        super().__init__(
+            f"Unsupported currency: {currency}. Supported: {', '.join(self.supported)}"
+        )
 
 
 class InvalidAmountError(CurrencyConverterError):
-    """Raised when the amount is negative or otherwise invalid."""
+    """Raised when the amount is negative, non-finite, or not a valid number."""
 
-    def __init__(self, amount: float) -> None:
+    def __init__(self, amount: Any) -> None:
         self.amount = amount
-        super().__init__(f"Invalid amount: {amount}. Amount must be non-negative.")
+        super().__init__(f"Invalid amount: {amount}. Amount must be a finite non-negative number.")
 
 
 class RateNotAvailableError(CurrencyConverterError):
